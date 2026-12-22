@@ -1,12 +1,26 @@
 import secrets
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from cart import router as cart_router
+from mcp_server import secured_mcp, server
+from menu import router as menu_router
 from models import Base, engine
+from orders import router as order_router
+from search import router as search_router
 from users import Login, Profile, Signup, User, check_password, hash_password, new_token
 
 Base.metadata.create_all(engine)
-app = FastAPI(title="Twiggy Commerce API")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    async with server.session_manager.run():
+        yield
+
+
+app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
 
 
 @app.post("/api/signup")
@@ -41,11 +55,8 @@ def eval_token(profile: Profile):
         db.add(user)
         db.commit()
         return {"token": new_token(db, user.id)}
-from search import router
-app.include_router(router)
 
-from cart import router as cart_router
-app.include_router(cart_router)
 
-from orders import router as order_router
-app.include_router(order_router)
+for r in (search_router, menu_router, cart_router, order_router):
+    app.include_router(r)
+app.mount("/", secured_mcp)  # serves /mcp; keep this last
