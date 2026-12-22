@@ -43,3 +43,6 @@ def eval_token(profile: Profile):
         return {"token": new_token(db, user.id)}
 from search import router
 app.include_router(router)
+
+from cart import router as cart_router
+app.include_router(cart_router)
