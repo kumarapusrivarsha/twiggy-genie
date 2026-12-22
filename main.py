@@ -41,3 +41,5 @@ def eval_token(profile: Profile):
         db.add(user)
         db.commit()
         return {"token": new_token(db, user.id)}
+from search import router
+app.include_router(router)
