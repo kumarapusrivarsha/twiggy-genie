@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #fff7f0; color: #222; }
+  header { background: #e8590c; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+  input, select, button { font: inherit; padding: 9px; border: 1px solid #ccc; border-radius: 8px; }
+  button { background: #e8590c; color: #fff; border: 0; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .hidden { display: none !important; }
+  #auth { max-width: 420px; margin: 24px auto; padding: 0 16px; display: grid; gap: 10px; }
+  #app { max-width: 1000px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+  @media (max-width: 720px) { #app { grid-template-columns: 1fr; } }
+  .box { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 14px; }
+  #chat { height: 65vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; max-width: 85%; }
+  .user { align-self: flex-end; background: #ffe3cc; }
+  .bot { align-self: flex-start; background: #f2f2f2; }
+  .tool { align-self: flex-start; font: 12px monospace; color: #666; word-break: break-all; }
+  form.send { display: flex; gap: 8px; margin-top: 10px; }
+  form.send input { flex: 1; min-width: 0; }
+  .row { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; }
+  #error { color: #c00; min-height: 1.2em; }
+  fieldset { border: 1px solid #ccc; border-radius: 8px; }
+  fieldset label { display: inline-block; margin-right: 10px; }
+</style>
+</head>
+<body>
+<header><b>Twiggy Genie</b><button id="logout" class="hidden">Log out</button></header>
+
+<form id="auth">
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
+  <button type="button" id="login">Log in</button>
+  <hr style="width:100%">
+  <b>New here? Fill these too, then sign up</b>
+  <input id="address" placeholder="Delivery address">
+  <select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+  <select id="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select>
+  <fieldset id="allergens"><legend>Allergies</legend></fieldset>
+  <input id="budget" type="number" min="1" value="500" placeholder="Usual budget (Rs)">
+  <button type="button" id="signup">Sign up</button>
+  <div id="error"></div>
+</form>
+
+<div id="app" class="hidden">
+  <div class="box">
+    <div id="chat"></div>
+    <form class="send" id="send">
+      <input id="text" placeholder="Something spicy under 300 in 30 minutes" autocomplete="off">
+      <button id="go">Send</button>
+    </form>
+  </div>
+  <div class="box"><h3 style="margin-top:0">Your cart</h3><div id="cart"></div></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("token");
+
+for (const a of ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"]) {
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox"; box.value = a;
+  label.append(box, " " + a.replace("_", " "));
+  $("allergens").append(label);
+}
+
+function add(kind, text) {
+  const div = document.createElement("div");
+  div.className = kind === "tool" ? "tool" : "msg " + kind;
+  div.textContent = text;  // textContent: restaurant text can never run as code
+  $("chat").append(div);
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+function show() {
+  $("auth").classList.toggle("hidden", !!token);
+  $("app").classList.toggle("hidden", !token);
+  $("logout").classList.toggle("hidden", !token);
+  if (token) { loadCart(); if (!$("chat").children.length) add("bot", "Hi! What would you like to eat?"); }
+}
+
+function logout() {
+  sessionStorage.removeItem("token"); token = null; $("chat").replaceChildren(); show();
+}
+
+async function enter(path, body) {
+  $("error").textContent = "";
+  try {
+    const res = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please check the fields (password needs 8+ characters)");
+    token = data.token; sessionStorage.setItem("token", token); show();
+  } catch (e) { $("error").textContent = e.message; }
+}
+
+const login = () => enter("/api/login", {email: $("email").value, password: $("password").value});
+$("login").onclick = login;
+$("auth").onsubmit = e => { e.preventDefault(); login(); };
+$("signup").onclick = () => {
+  if (!$("address").value.trim()) { $("error").textContent = "Enter a delivery address"; return; }
+  enter("/api/signup", {
+    email: $("email").value, password: $("password").value, address: $("address").value,
+    city: $("city").value, diet: $("diet").value, budget: Number($("budget").value),
+    allergens: [...document.querySelectorAll("#allergens input:checked")].map(x => x.value)
+  });
+};
+$("logout").onclick = logout;
+
+async function loadCart() {
+  const res = await fetch("/api/cart", {headers: {Authorization: "Bearer " + token}});
+  if (res.status === 401) return logout();
+  const cart = await res.json();
+  $("cart").replaceChildren();
+  const row = (left, right) => {
+    const div = document.createElement("div"); div.className = "row";
+    for (const t of [left, right]) { const s = document.createElement("span"); s.textContent = t; div.append(s); }
+    $("cart").append(div);
+  };
+  if (!cart.items.length) return row("Empty", "");
+  for (const i of cart.items) row(i.quantity + " x " + i.name, "Rs " + i.price * i.quantity);
+  row("Total", "Rs " + cart.total);
+  if (cart.over_budget) row("Above your usual budget", "");
+}
+
+function handle(line) {
+  const e = JSON.parse(line);
+  if (e.type === "tool") { add("tool", "> " + e.name + " " + JSON.stringify(e.args)); }
+  else if (e.type === "tool_error") add("tool", "  blocked: " + e.text);
+  else add("bot", e.text);
+  loadCart();
+}
+
+$("send").onsubmit = async event => {
+  event.preventDefault();
+  const message = $("text").value.trim();
+  if (!message || $("go").disabled) return;
+  add("user", message); $("text").value = ""; $("go").disabled = true;
+  try {
+    const res = await fetch("/genie/chat", {method: "POST",
+      headers: {"Content-Type": "application/json", Authorization: "Bearer " + token},
+      body: JSON.stringify({message})});
+    if (res.status === 401) return logout();
+    if (!res.ok) throw new Error();
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream: true});
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      lines.filter(Boolean).forEach(handle);
+    }
+  } catch { add("bot", "Connection problem. Please try again."); }
+  finally { $("go").disabled = false; $("text").focus(); }
+};
+
+show();
+</script>
+<script>
+new MutationObserver(() => {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentNode.tagName !== "SCRIPT" && node.data.includes("**")) {
+      node.data = node.data.replaceAll("**", "");
+    }
+  }
+}).observe(document.body, { childList: true, subtree: true });
+</script>
+</body>
+</html>

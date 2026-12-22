@@ -59,4 +59,6 @@ def eval_token(profile: Profile):
 
 for r in (search_router, menu_router, cart_router, order_router):
     app.include_router(r)
+from web import router as web_router
+app.include_router(web_router)
 app.mount("/", secured_mcp)  # serves /mcp; keep this last
