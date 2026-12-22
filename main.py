@@ -46,3 +46,6 @@ app.include_router(router)
 
 from cart import router as cart_router
 app.include_router(cart_router)
+
+from orders import router as order_router
+app.include_router(order_router)
