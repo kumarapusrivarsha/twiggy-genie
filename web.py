@@ -48,6 +48,7 @@ def session_for(token):
 
 
 @router.get("/")
+@router.get("/signup")
 def page():
     return FileResponse(os.path.join(os.path.dirname(__file__), "index.html"))
 

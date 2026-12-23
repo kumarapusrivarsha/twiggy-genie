@@ -6,6 +6,8 @@ import urllib.request
 SERVER = "http://127.0.0.1:8000"
 MODEL = "gemini-3.5-flash-lite"
 YES = {"yes", "y", "yes please", "confirm", "haan"}
+NO = {"no", "n", "no thanks", "no, thanks", "cancel", "cancel it", "cancel order", "change it"}
+MAX_HISTORY_TURNS = 6
 
 SYSTEM = """You are Genie, Twiggy's food ordering assistant.
 - Use the tools for all facts. Never invent restaurants, dishes, prices or ids.
@@ -110,13 +112,21 @@ class Genie:
             except urllib.error.HTTPError as error:
                 if error.code not in (429, 500, 503) or attempt == 2:
                     raise RuntimeError(f"Gemini {error.code}: {error.read().decode()[:300]}")
-                print("  (Gemini is busy, waiting 20 seconds)")
-                time.sleep(20)
+                delay = 2 ** attempt
+                print(f"  (Gemini is busy, retrying in {delay} second(s))")
+                time.sleep(delay)
 
     def note(self, user_text, reply):
         self.history += [{"role": "user", "parts": [{"text": user_text}]},
                          {"role": "model", "parts": [{"text": reply}]}]
         return reply
+
+    def trim_history(self):
+        turn_starts = [index for index, message in enumerate(self.history)
+                       if message.get("role") == "user"
+                       and any("text" in part for part in message.get("parts", []))]
+        if len(turn_starts) > MAX_HISTORY_TURNS:
+            self.history = self.history[turn_starts[-MAX_HISTORY_TURNS]:]
 
     def confirm(self, user_text):
         preview = self.pending
@@ -137,7 +147,8 @@ class Genie:
         lines = [f"  {i['quantity']} x {i['name']}  Rs {i['price'] * i['quantity']}"
                  for i in preview["items"]]
         warning = "\nThis is above your usual budget." if preview.get("over_budget") else ""
-        return ("Your order:\n" + "\n".join(lines) + f"\nTotal: Rs {preview['total']}{warning}"
+        return ("Your order:\n" + "\n".join(lines)
+            + f"\nTotal: Rs {preview['total']}{warning}"
                 "\nSay yes to place it, or tell me what to change.")
 
     def remember(self, data):
@@ -157,11 +168,20 @@ class Genie:
         return args.get("quantity", 1) == 0 or bool(name) and name in self.said.lower()
 
     def chat(self, user_text):
+        self.trim_history()
         self.said += " " + user_text
         if self.pending:
-            if user_text.strip().lower().rstrip(".!") in YES:
+            confirmation = user_text.strip().lower().rstrip(".!?")
+            if confirmation in YES:
                 return self.confirm(user_text)
-            self.pending = None  # anything else cancels the old preview
+            if confirmation in NO:
+                self.pending = None
+                return self.note(user_text, "Okay, I won't place that order. Your cart is unchanged. Tell me what you'd like to change.")
+            if self.pending.get("asked_twice"):
+                reply = 'This order needs your second confirmation. Say "yes" again to place it, or "no" to cancel.'
+            else:
+                reply = 'Your order is not confirmed yet. Say "yes" to place it, or "no" to cancel and make changes.'
+            return self.note(user_text, reply)
         self.history.append({"role": "user", "parts": [{"text": user_text}]})
         for _ in range(8):  # limit the tool loop
             content = self.ask_model()
@@ -173,6 +193,7 @@ class Genie:
                 self.said += " " + reply
                 return reply
             responses = []
+            preview_result = None
             for call in calls:
                 name, args = call["name"], call.get("args", {})
                 print(f"  [tool] {name} {json.dumps(args)}")
@@ -185,6 +206,7 @@ class Genie:
                     self.remember(result)
                 if name == "preview_order" and "confirmation_id" in result:
                     self.pending = result
+                    preview_result = result
                 elif name in ("add_to_cart", "preview_order"):
                     self.pending = None  # cart changed or preview failed
                 response = {"name": name, "response": result}
@@ -192,6 +214,11 @@ class Genie:
                     response["id"] = call["id"]
                 responses.append({"functionResponse": response})
             self.history.append({"role": "user", "parts": responses})
+            if preview_result is not None:
+                reply = self.bill(preview_result)
+                self.history.append({"role": "model", "parts": [{"text": reply}]})
+                self.said += " " + reply
+                return reply
         return self.note("(stop)", "I could not finish that. Please try rephrasing.")
 
 
