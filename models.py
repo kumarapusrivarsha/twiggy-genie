@@ -3,7 +3,7 @@ from sqlalchemy import JSON, ForeignKey, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # SQLite on your laptop; set DATABASE_URL to Neon Postgres when you deploy
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///twiggy.db"))
+engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///twiggy.db"), pool_pre_ping=True, pool_recycle=300)
 
 
 class Base(DeclarativeBase):
