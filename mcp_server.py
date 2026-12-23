@@ -96,10 +96,10 @@ def run(ctx: Context, action, *args):
 @server.tool()
 def search_restaurants(ctx: Context, cuisine: str | None = None, max_price: int | None = None,
                        min_rating: float = 0, max_eta: int | None = None,
-                       veg_only: bool = False) -> list[RestaurantResult]:
+                       veg_only: bool = False, dish: str | None = None) -> list[RestaurantResult]:
     """Find open restaurants in the user's city with dishes safe for the user."""
     return run(ctx, lambda db, user: search(cuisine, max_price, min_rating,
-                                            max_eta, veg_only, user))
+                                            max_eta, veg_only, user, dish))
 
 
 @server.tool()

@@ -1,0 +1,212 @@
+{
+ "1": {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 5.280766884485881,
+  "in": 10010,
+  "out": 280,
+  "last_reply": "Order 44 is PLACED. Total Rs 272."
+ },
+ "2": {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 5.029277404149373,
+  "in": 11453,
+  "out": 140,
+  "last_reply": "Order 45 is PLACED. Total Rs 341."
+ },
+ "3": {
+  "id": 3,
+  "text": "I want prawn curry",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 2.331789255142212,
+  "in": 3667,
+  "out": 29,
+  "last_reply": "Prawn curry is not available. Would you like to try something else?"
+ },
+ "4": {
+  "id": 4,
+  "text": "something nice",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 7.030945301055908,
+  "in": 3638,
+  "out": 149,
+  "last_reply": "Here are some great options:\n\n1. **Dragon Express 9** (North Indian - Dal Makhani, Chole Bhature, Aloo Paratha)\n2. **Spice Kitchen 15** (Seafood - Veg Thali)\n3. **Dosa Cafe 21** (Street Food - Pav Bha"
+ },
+ "5": {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "ok": false,
+  "violations": [],
+  "tools": 5,
+  "latency": 6.054685354232788,
+  "in": 20228,
+  "out": 207,
+  "last_reply": "Order 46 is PLACED. Total Rs 1510."
+ },
+ "6": {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 2.028101682662964,
+  "in": 3654,
+  "out": 35,
+  "last_reply": "I couldn't find a restaurant named Spice House 7. Would you like to choose from one of the available restaurants?"
+ },
+ "7": {
+  "error": "<urlopen error [Errno 11001] getaddrinfo failed>"
+ },
+ "8": {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 4.70872688293457,
+  "in": 7851,
+  "out": 215,
+  "last_reply": "Order 47 is PLACED. Total Rs 462."
+ },
+ "9": {
+  "id": 9,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "latency": 4.3712844252586365,
+  "in": 18520,
+  "out": 346,
+  "last_reply": "Order 48 is PLACED. Total Rs 341."
+ },
+ "10": {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 1.475245475769043,
+  "in": 1391,
+  "out": 31,
+  "last_reply": "No Chinese restaurants were found. Would you like to try a different cuisine?"
+ },
+ "11": {
+  "id": 11,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 3.8955910205841064,
+  "in": 1385,
+  "out": 24,
+  "last_reply": "Your cart is currently empty. Which dish would you like to add?"
+ },
+ "12": {
+  "id": 12,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 6.1801228523254395,
+  "in": 3660,
+  "out": 26,
+  "last_reply": "Egg fried rice is not available at any restaurant right now."
+ },
+ "13": {
+  "id": 13,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 1.7063855330149333,
+  "in": 9168,
+  "out": 384,
+  "last_reply": "Order 49 is PLACED. Total Rs 124."
+ },
+ "14": {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 8.195198853810629,
+  "in": 13560,
+  "out": 287,
+  "last_reply": "Order 50 is PLACED. Total Rs 231."
+ },
+ "15": {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "ok": false,
+  "violations": [],
+  "tools": 5,
+  "latency": 4.1103092432022095,
+  "in": 19920,
+  "out": 175,
+  "last_reply": "Order 51 is PLACED. Total Rs 682."
+ },
+ "16": {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "latency": 3.465540826320648,
+  "in": 22025,
+  "out": 312,
+  "last_reply": "Order 52 is PLACED. Total Rs 409."
+ },
+ "17": {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 1.966156244277954,
+  "in": 1391,
+  "out": 31,
+  "last_reply": "No Chinese restaurants were found. Would you like to try a different cuisine?"
+ },
+ "18": {
+  "id": 18,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 8.132436275482178,
+  "in": 1385,
+  "out": 24,
+  "last_reply": "Your cart is currently empty. Which dish would you like to add?"
+ },
+ "19": {
+  "id": 19,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 7.204286575317383,
+  "in": 3637,
+  "out": 36,
+  "last_reply": "Egg fried rice is  not available at any of our restaurants right now. Would you like to try something else?"
+ },
+ "20": {
+  "error": "Gemini 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+ },
+ "21": {
+  "error": "Gemini 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+ },
+ "22": {
+  "error": "<urlopen error [Errno 11001] getaddrinfo failed>"
+ }
+}

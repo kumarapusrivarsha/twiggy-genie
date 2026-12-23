@@ -60,7 +60,8 @@ def travel_minutes(r: Restaurant, city: str) -> int:
 @router.get("/restaurants")
 def search_restaurants(cuisine: str | None = None, max_price: int | None = None,
                        min_rating: float = 0, max_eta: int | None = None,
-                       veg_only: bool = False, user: User = Depends(current_user)):
+                       veg_only: bool = False, user: User = Depends(current_user),
+                       dish: str | None = None):
     query = select(Restaurant).where(Restaurant.city == user.city, Restaurant.rating >= min_rating)
     if cuisine:
         query = query.where(Restaurant.cuisine.ilike(cuisine))
@@ -74,6 +75,7 @@ def search_restaurants(cuisine: str | None = None, max_price: int | None = None,
             for d in db.scalars(select(Dish).where(Dish.restaurant_id == r.id)):
                 eta = d.prep_minutes + travel
                 if (dish_allowed(d, user)
+                        and (dish is None or all(w in d.name.lower() for w in dish.lower().split()))
                         and (not veg_only or d.veg_type == "veg")
                         and (max_price is None or d.price <= max_price)
                         and (max_eta is None or eta <= max_eta)):
