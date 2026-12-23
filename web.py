@@ -67,7 +67,8 @@ def chat(data: Message, cred: HTTPAuthorizationCredentials = Depends(bearer)):
                 except Exception as error:
                     print("Genie error:", error)
                     agent.history, agent.pending = [], None
-                    events.put({"type": "reply", "text": "Something went wrong. Please try again."})
+                    text = "The free AI limit is used up. Please try later." if "429" in str(error) else "Something went wrong. Please try again."
+                    events.put({"type": "reply", "text": text})
                 finally:
                     events.put(None)
 
