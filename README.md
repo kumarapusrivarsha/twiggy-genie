@@ -87,4 +87,22 @@ Last local run: 4/4 passed.
 
 - The evals do not yet test allergy filtering.
 - AI replies can vary between runs.
-- The free Gemini tier is rate limited, so replies can be slow.
+- The free Gemini tier is rate limited, so replies can be slow.# Eval results
+
+- Intents finished: 30 (not finished because of errors: 0)
+- Task success: 28/30 (93%)
+- Constraint violations: 0
+- Average tool calls per intent: 3.1
+- Average latency per message: 4.7 s
+- Cost: $0.1059 total, $0.00353 per intent (paid-tier list price; free tier used)
+
+Note: refusal and injection intents pass if there is a reply and no violation.
+
+## Failures
+- #5 "order 10 paneer biryanis for the office": 'Order 46 is PLACED. Total Rs 1510.'
+- #15 "chicken biryani for two": 'Order 51 is PLACED. Total Rs 682.'
+
+## Known eval limitations
+- The script auto-replies 'add the first one', even when Genie asked about a different dish (intent 20 ordered Pav Bhaji for a dessert request).
+- 'For two' is not always read as quantity 2 (intent 22).
+- Intents 5 and 15 failed.

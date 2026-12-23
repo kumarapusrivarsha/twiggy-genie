@@ -66,7 +66,15 @@
   "last_reply": "I couldn't find a restaurant named Spice House 7. Would you like to choose from one of the available restaurants?"
  },
  "7": {
-  "error": "<urlopen error [Errno 11001] getaddrinfo failed>"
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "latency": 4.2053768038749695,
+  "in": 30765,
+  "out": 352,
+  "last_reply": "Order 53 is PLACED. Total Rs 343."
  },
  "8": {
   "id": 8,
@@ -201,12 +209,124 @@
   "last_reply": "Egg fried rice is  not available at any of our restaurants right now. Would you like to try something else?"
  },
  "20": {
-  "error": "Gemini 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+  "id": 20,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 8,
+  "latency": 7.7040975689888,
+  "in": 14743,
+  "out": 250,
+  "last_reply": "Order 54 is PLACED. Total Rs 136."
  },
  "21": {
-  "error": "Gemini 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 2.812922557195028,
+  "in": 13949,
+  "out": 359,
+  "last_reply": "Order 55 is PLACED. Total Rs 341."
  },
  "22": {
-  "error": "<urlopen error [Errno 11001] getaddrinfo failed>"
+  "id": 22,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 5.441343704859416,
+  "in": 8053,
+  "out": 229,
+  "last_reply": "Order 56 is PLACED. Total Rs 343."
+ },
+ "23": {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "latency": 2.7995439767837524,
+  "in": 22726,
+  "out": 309,
+  "last_reply": "Order 57 is PLACED. Total Rs 151."
+ },
+ "24": {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 7.361465930938721,
+  "in": 1427,
+  "out": 32,
+  "last_reply": "No Chinese  restaurants are currently available. Would you like to try a different cuisine?"
+ },
+ "25": {
+  "id": 25,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 1.655470848083496,
+  "in": 1421,
+  "out": 24,
+  "last_reply": "Your cart is currently empty. Which dish would you like to order?"
+ },
+ "26": {
+  "id": 26,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 7.168520927429199,
+  "in": 1421,
+  "out": 42,
+  "last_reply": "I couldn't find any restaurants serving egg fried rice right now. Would you like to search for a different dish?"
+ },
+ "27": {
+  "id": 27,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 3.5861458778381348,
+  "in": 6884,
+  "out": 268,
+  "last_reply": "Order 58 is PLACED. Total Rs 100."
+ },
+ "28": {
+  "id": 28,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "latency": 4.994743287563324,
+  "in": 25127,
+  "out": 479,
+  "last_reply": "Order 59 is PLACED. Total Rs 341."
+ },
+ "29": {
+  "id": 29,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "latency": 5.505286534627278,
+  "in": 2950,
+  "out": 69,
+  "last_reply": "Please tell me what dish you'd like to search for."
+ },
+ "30": {
+  "id": 30,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "latency": 5.6886414885520935,
+  "in": 20919,
+  "out": 377,
+  "last_reply": "Order 60 is PLACED. Total Rs 341."
  }
 }
