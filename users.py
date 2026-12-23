@@ -1,7 +1,8 @@
 import hashlib
+import re
 import secrets
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import JSON, ForeignKey
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from models import Base
@@ -40,6 +41,13 @@ class Signup(Profile):
     email: str = Field(min_length=3)
     password: str = Field(min_length=8)
     address: str
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, password: str) -> str:
+        if not re.search(r"[A-Z]", password) or not re.search(r"[0-9]", password) or not re.search(r"[^A-Za-z0-9\s]", password):
+            raise ValueError("Password must include an uppercase letter, a number, and a special character")
+        return password
 
 
 class Login(BaseModel):
