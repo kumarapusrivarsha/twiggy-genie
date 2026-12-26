@@ -1,12 +1,13 @@
 import secrets
 import time
+from collections import Counter
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import JSON, ForeignKey, delete, update
+from pydantic import BaseModel, Field
+from sqlalchemy import JSON, ForeignKey, delete, select, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from cart import CartItem, get_cart, set_quantity
-from models import Base, engine
-from search import current_user
+from models import Base, Dish, Restaurant, engine
+from search import current_user, dish_allowed, is_open_now
 from users import User
 
 # (status, seconds after placing) - a fast simulator for the demo
@@ -24,6 +25,8 @@ class Confirmation(Base):
     total: Mapped[int]
     expires_at: Mapped[float]
     used: Mapped[bool] = mapped_column(default=False)
+    needs_budget_confirmation: Mapped[bool] = mapped_column(default=False)
+    max_total: Mapped[int | None] = mapped_column(nullable=True)
 
 
 class Order(Base):
@@ -43,34 +46,45 @@ router = APIRouter(prefix="/api")
 class PlaceOrder(BaseModel):
     confirmation_id: str
     confirm_large_order: bool = False
+    confirm_budget: bool = False
+
+
+class PreviewOrder(BaseModel):
+    max_total: int | None = Field(None, gt=0)
 
 
 def snapshot(cart: dict) -> list:
     return sorted(cart["items"], key=lambda i: i["dish_id"])
 
 
-def check_cart(db: Session, user: User) -> dict:
+def check_cart(db: Session, user: User, max_total: int | None = None) -> dict:
     cart = get_cart(db, user)
     if not cart["items"]:
         raise ValueError("Cart is empty")
     for item in cart["items"]:  # safety rules again: things may have changed
         set_quantity(db, user, item["dish_id"], item["quantity"])
+    if max_total is not None and cart["total"] > max_total:
+        raise ValueError(f"Cart total Rs {cart['total']} exceeds your Rs {max_total} limit")
     return cart
 
 
-def preview_order(db: Session, user: User) -> dict:
-    cart = check_cart(db, user)
+def preview_order(db: Session, user: User, max_total: int | None = None) -> dict:
+    cart = check_cart(db, user, max_total)
     confirmation = Confirmation(id=secrets.token_urlsafe(16), user_id=user.id,
                                 items=snapshot(cart), total=cart["total"],
-                                expires_at=time.time() + EXPIRY_SECONDS)
+                                expires_at=time.time() + EXPIRY_SECONDS,
+                                needs_budget_confirmation=cart["total"] > user.budget,
+                                max_total=max_total)
     db.add(confirmation)
     db.commit()
     return {**cart, "confirmation_id": confirmation.id,
             "expires_in_seconds": EXPIRY_SECONDS,
-            "needs_large_order_confirmation": cart["total"] > LARGE_ORDER}
+            "needs_large_order_confirmation": cart["total"] > LARGE_ORDER,
+            "needs_budget_confirmation": confirmation.needs_budget_confirmation}
 
 
-def place_order(db: Session, user: User, confirmation_id: str, confirm_large: bool = False) -> dict:
+def place_order(db: Session, user: User, confirmation_id: str,
+                confirm_large: bool = False, confirm_budget: bool = False) -> dict:
     conf = db.get(Confirmation, confirmation_id)
     if not conf or conf.user_id != user.id:
         raise ValueError("Invalid confirmation id. Preview the order first")
@@ -79,8 +93,12 @@ def place_order(db: Session, user: User, confirmation_id: str, confirm_large: bo
     cart = check_cart(db, user)
     if snapshot(cart) != conf.items:
         raise ValueError("Cart changed after preview. Preview again")
+    if conf.max_total is not None and conf.total > conf.max_total:
+        raise ValueError(f"Order exceeds the Rs {conf.max_total} total limit")
     if conf.total > LARGE_ORDER and not confirm_large:
         raise ValueError("Order is above Rs 2000. Ask the user to confirm again")
+    if (conf.needs_budget_confirmation or conf.total > user.budget) and not confirm_budget:
+        raise ValueError(f"Order exceeds your Rs {user.budget} usual budget. Ask the user to confirm again")
     # mark as used in one step, so two requests cannot both place it
     claimed = db.execute(update(Confirmation).where(
         Confirmation.id == confirmation_id, Confirmation.used.is_(False)).values(used=True))
@@ -121,6 +139,38 @@ def cancel_order(db: Session, user: User, order_id: int) -> dict:
     return describe(order)
 
 
+def get_favorites(db: Session, user: User) -> list[dict]:
+    recent_orders = db.scalars(
+        select(Order).where(
+            Order.user_id == user.id, Order.cancelled.is_(False)
+        ).order_by(Order.placed_at.desc()).limit(50)
+    )
+    counts: Counter[str] = Counter()
+    for order in recent_orders:
+        for item in order.items:
+            counts[item["dish_id"]] += item["quantity"]
+
+    favorites = []
+    for dish_id, count in counts.most_common():
+        dish = db.get(Dish, dish_id)
+        if not dish or not dish_allowed(dish, user):
+            continue
+        restaurant = db.get(Restaurant, dish.restaurant_id)
+        if (not restaurant or restaurant.city != user.city
+                or not is_open_now(restaurant)):
+            continue
+        favorites.append({
+            "dish_id": dish.id,
+            "name": dish.name,
+            "restaurant_id": restaurant.id,
+            "restaurant_name": restaurant.name,
+            "order_count": count,
+        })
+        if len(favorites) == 10:
+            break
+    return favorites
+
+
 def run(action, user: User, *args):
     with Session(engine) as db:
         try:
@@ -130,13 +180,13 @@ def run(action, user: User, *args):
 
 
 @router.post("/orders/preview")
-def preview(user: User = Depends(current_user)):
-    return run(preview_order, user)
+def preview(data: PreviewOrder | None = None, user: User = Depends(current_user)):
+    return run(preview_order, user, data.max_total if data else None)
 
 
 @router.post("/orders")
 def place(data: PlaceOrder, user: User = Depends(current_user)):
-    return run(place_order, user, data.confirmation_id, data.confirm_large_order)
+    return run(place_order, user, data.confirmation_id, data.confirm_large_order, data.confirm_budget)
 
 
 @router.get("/orders/{order_id}")
